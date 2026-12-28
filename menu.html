@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu | Savanna Brew Café</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="index.html" class="logo">
+      <img src="images/logo.png" alt="Savanna Brew Café logo" width="200" height="60">
+    </a>
+    <nav aria-label="Main navigation">
+      <ul class="nav-list">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="menu.html" class="active" aria-current="page">Menu</a></li>
+        <li><a href="gallery.html">Gallery</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="container">
+      <h1>Our Menu</h1>
+      <p>All prices are in Kenya shillings (KES).</p>
+    </section>
+
+    <section class="container">
+      <h2>Hot Drinks</h2>
+      <div class="table-wrap">
+        <table class="menu-table">
+          <caption class="sr-only">Hot Drinks</caption>
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Description</th>
+              <th scope="col" class="price">Price (KES)</th>
+            </tr>
+          </thead>
+          <tbody id="hot-drinks">
+            <tr><td colspan="3">Loading menu...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="container">
+      <h2>Cold Drinks</h2>
+      <div class="table-wrap">
+        <table class="menu-table">
+          <caption class="sr-only">Cold Drinks</caption>
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Description</th>
+              <th scope="col" class="price">Price (KES)</th>
+            </tr>
+          </thead>
+          <tbody id="cold-drinks">
+            <tr><td colspan="3">Loading menu...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="container">
+      <h2>Bakery and Snacks</h2>
+      <div class="table-wrap">
+        <table class="menu-table">
+          <caption class="sr-only">Bakery and Snacks</caption>
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Description</th>
+              <th scope="col" class="price">Price (KES)</th>
+            </tr>
+          </thead>
+          <tbody id="bakery-snacks">
+            <tr><td colspan="3">Loading menu...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-cols">
+      <section>
+        <h2>Visit us</h2>
+        <p>14 Coffee Lane, Westlands, Nairobi</p>
+      </section>
+      <section>
+        <h2>Opening hours</h2>
+        <p>Mon–Fri 7:00 AM–9:00 PM<br>
+        Sat 8:00 AM–10:00 PM<br>
+        Sun 9:00 AM–6:00 PM</p>
+      </section>
+      <section>
+        <h2>Follow us</h2>
+        <p>
+          <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram @savannabrew</a><br>
+          <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook /savannabrewcafe</a>
+        </p>
+      </section>
+    </div>
+    <p class="copyright">© 2026 Savanna Brew Café. All rights reserved.</p>
+  </footer>
+
+  <script>
+    async function loadMenu() {
+      try {
+        const response = await fetch('http://127.0.0.1:3000/api/menu');
+
+        if (!response.ok) {
+          throw new Error('Could not load menu items');
+        }
+
+        const items = await response.json();
+
+        const categories = {
+          'Coffee': 'hot-drinks',
+          'Tea': 'hot-drinks',
+          'Cold Drinks': 'cold-drinks',
+          'Pastries': 'bakery-snacks',
+          'Meals': 'bakery-snacks'
+        };
+
+        const tableBodies = {
+          'hot-drinks': document.getElementById('hot-drinks'),
+          'cold-drinks': document.getElementById('cold-drinks'),
+          'bakery-snacks': document.getElementById('bakery-snacks')
+        };
+
+        Object.values(tableBodies).forEach(body => {
+          body.innerHTML = '';
+        });
+
+        items.forEach(item => {
+          const target = categories[item.category];
+          if (!target) return;
+
+          const row = document.createElement('tr');
+
+          const name = document.createElement('th');
+          name.scope = 'row';
+          name.textContent = item.item_name;
+
+          const description = document.createElement('td');
+          description.textContent = item.description || '';
+
+          const price = document.createElement('td');
+          price.className = 'price';
+          price.textContent = Number(item.price).toLocaleString('en-KE');
+
+          row.append(name, description, price);
+          tableBodies[target].appendChild(row);
+        });
+
+        Object.values(tableBodies).forEach(body => {
+          if (!body.children.length) {
+            const row = document.createElement('tr');
+            const cell = document.createElement('td');
+            cell.colSpan = 3;
+            cell.textContent = 'No items available in this category.';
+            row.appendChild(cell);
+            body.appendChild(row);
+          }
+        });
+
+      } catch (error) {
+        console.error('Menu loading error:', error);
+
+        Object.values({
+          'hot-drinks': document.getElementById('hot-drinks'),
+          'cold-drinks': document.getElementById('cold-drinks'),
+          'bakery-snacks': document.getElementById('bakery-snacks')
+        }).forEach(body => {
+          body.innerHTML = '<tr><td colspan="3">Unable to load menu. Please try again later.</td></tr>';
+        });
+      }
+    }
+
+    loadMenu();
+  </script>
+</body>
+</html>
