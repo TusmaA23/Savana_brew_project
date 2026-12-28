@@ -1,5 +1,4 @@
 # Savana_brew_project
-# SAVANNA BREW CAFE
 
 ## 1. Project Description
 Savanna Brew Cafe  is a fictional Cafe website based in Nairobi, Kenya. The website was developed to provide visitors with information about the café, its background, menu, gallery and contact details.
